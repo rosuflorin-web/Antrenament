@@ -102,11 +102,11 @@ const SWAP={goblet:'squat',rdl:'bridge',row:'sup',floor:'push',carry:'plank',dbl
 /* [exercițiu, serii, secunde lucru, secunde pauză, laturi?]  forța se ajustează după nivel */
 const WARM=[['cat',1,40,15],['slide',1,40,15]];
 const M={
-A:{n:'Forță A: picioare, piept, spate',x:[...WARM,['goblet',3,40,60],['row',4,40,40,1],['floor',3,40,60],['dbridge',3,40,45],['dead',2,40,30]]},
-T1:{n:'Tai chi și abdomen',x:[['walk',1,150,20],['mane',1,300,30],['cloud',1,180,30],['bird',3,40,30],['dead',3,40,30],['hip',2,40,15,1]]},
-C:{n:'Calistenice',x:[...WARM,['push',4,30,60],['squat',3,40,45],['lunge',3,40,50],['sup',3,30,30],['plank',3,30,40]]},
-T2:{n:'Tai chi și mobilitate',x:[['walk',1,150,20],['brush',1,300,30],['form8',1,300,30],['bird',3,40,30],['wallsit',3,30,45],['hip',2,40,15,1]]},
-B:{n:'Forță B: spate, fesieri, picioare',x:[...WARM,['rdl',3,40,60],['push',3,30,60],['dblunge',3,40,60],['row',4,40,40,1],['carry',4,30,30,1]]},
+D1:{n:'Picioare și spate',x:[...WARM,['goblet',3,40,60],['row',4,40,40,1],['lunge',3,40,45],['dead',2,40,30],['cloud',1,180,0]]},
+D2:{n:'Piept și abdomen',x:[...WARM,['floor',3,40,60],['carry',4,30,30,1],['push',3,30,60],['bird',2,40,30],['mane',1,300,0]]},
+D3:{n:'Fesieri și spate jos',x:[...WARM,['rdl',3,40,60],['dblunge',3,40,60],['sup',3,30,30],['wallsit',3,30,45],['brush',1,300,0]]},
+D4:{n:'Spate și abdomen',x:[...WARM,['row',4,40,40,1],['dbridge',3,40,45],['plank',3,30,40],['dead',2,40,30],['form8',1,300,0]]},
+D5:{n:'Piept și picioare',x:[...WARM,['floor',3,40,60],['goblet',3,40,60],['push',3,30,60],['bird',2,40,30],['cloud',1,180,0]]},
 P1:{n:'Pauză pentru umăr și spate',x:[['cat',1,40,10],['iso',4,20,15,1],['cross',2,30,10,1]]},
 P2:{n:'Ba Duan Jin',x:[['brocade',1,370,0]]},
 P3:{n:'Tai chi scurt',x:[['walk',1,120,15],['cloud',1,240,0]]},
@@ -115,7 +115,7 @@ W1:{n:'Tai chi, opțional',x:[['form8',1,300,0]]}
 };
 const STR=new Set(['goblet','rdl','row','floor','carry','dblunge','dbridge','bridge','lunge','squat','push','wallsit','plank','sup','dead','bird']);
 const wk=(a,b)=>[['10:30','P1'],['12:00',a],['14:00',b],['15:30','P4']];
-const WEEK={1:wk('A','P2'),2:wk('T1','P3'),3:wk('C','P2'),4:wk('T2','P3'),5:wk('B','P2'),6:[['10:30','W1']],0:[['10:30','W1']]};
+const WEEK={1:wk('D1','P2'),2:wk('D2','P3'),3:wk('D3','P2'),4:wk('D4','P3'),5:wk('D5','P2'),6:[['10:30','W1']],0:[['10:30','W1']]};
 const DN=['Duminică','Luni','Marți','Miercuri','Joi','Vineri','Sâmbătă'],DS=['Du','Lu','Ma','Mi','Jo','Vi','Sâ'];
 const START=new Date(2027,0,4);
 
@@ -128,8 +128,8 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
 const dk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const plural=(n,a,b)=>n===1?'1 '+a:n+(n%100>=20||(n&&n%100===0)?' de ':' ')+b;
 function level(){if(db.lvl!=='auto')return +db.lvl;const w=Math.floor((new Date()-START)/6048e5);return w<2?1:w<6?2:3}
-function list(id){const L=level();return M[id].x.map(([k,s,w,r,side])=>{
-  const e=db.vac&&SWAP[k]?SWAP[k]:k;if(e!==k&&side){side=0;s=3}
+function list(id){const L=level(),used=new Set(M[id].x.map(x=>x[0]).filter(k=>!SWAP[k]));return M[id].x.map(([k,s,w,r,side])=>{
+  let e=k;if(db.vac&&SWAP[k]){e=SWAP[k];if(used.has(e))e=['lunge','squat','bridge','sup'].find(z=>!used.has(z)&&!M[id].x.some(y=>SWAP[y[0]]===z))||e;used.add(e)}if(e!==k&&side){side=0;s=3}
   if(STR.has(e)&&id[0]!=='P'){if(L===1&&s>2)s-=side?2:1;if(L===3)w+=10}
   return{k:e,s,w,r,side,...E[e]}})}
 const secs=x=>x.reduce((t,e)=>t+10+e.s*(e.w+e.r),0),mins=id=>Math.max(1,Math.round(secs(list(id))/60));
@@ -144,7 +144,7 @@ let tab='azi',day=new Date().getDay(),open=null;
 const TABS=[['azi','Azi'],['sapt','Săptămâna'],['ist','Istoric'],['set','Setări']];
 function slots(wd,d,live){const now=new Date(),hm=now.getHours()*60+now.getMinutes();let nx=-1;
   if(live)nx=WEEK[wd].findIndex(([t,id])=>{const[h,m]=t.split(':');const c=count(d,t,id);return c[0]<c[1]&&+h*60+ +m>=hm-60});
-  return WEEK[wd].map(([t,id],i)=>{const c=count(d,t,id),ok=c[0]===c[1];return`<button class="slot ${i===nx?'next':''}" data-open="${wd}|${t}|${id}"><time>${t}</time><span><b>${M[id].n}</b><small>${i===nx?'Urmează. ':''}${mins(id)} min, ${plural(c[1],'exercițiu','exerciții')}</small></span><span class="dot ${live&&ok?'on':''}">${live?(ok?'✓':c[0]+'/'+c[1]):'›'}</span></button>`}).join('')}
+  return WEEK[wd].map(([t,id],i)=>{const c=count(d,t,id),ok=c[0]===c[1];return`<button class="slot ${i===nx?'next':''}" data-open="${wd}|${t}|${id}"><time>${t}</time><span><b>${M[id].n}</b><small>${i===nx?'Urmează. ':''}${id[0]==='D'?(db.vac?'Calistenice, tai chi. ':'Gantere, calistenice, tai chi. '):''}${mins(id)} min, ${plural(c[1],'exercițiu','exerciții')}</small></span><span class="dot ${live&&ok?'on':''}">${live?(ok?'✓':c[0]+'/'+c[1]):'›'}</span></button>`}).join('')}
 function vAzi(){const n=new Date(),d=dk(n),wd=n.getDay();let a=0,b=0;WEEK[wd].forEach(([t,id])=>{const c=count(d,t,id);a+=c[0];b+=c[1]});
   const we=wd===0||wd===6;
   return`<header class="head"><h1>${DN[wd]}</h1><p>${we?'Zi de refacere. Tai chi și mersul pe jos sunt opționale.':a===b?'Ai terminat tot pe azi.':`${a} din ${plural(b,'exercițiu făcut','exerciții făcute')}`}${db.vac?' Mod vacanță, fără gantere.':''}</p><div class="bar"><i style="width:${100*a/b}%"></i></div></header>${slots(wd,d,true)}
