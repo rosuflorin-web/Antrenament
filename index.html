@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<title>Antrenament acasă</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Antrenament">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#ffd02e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141414);--ink:light-dark(#161616,#f5f5f2);--mut:light-dark(#5c5c58,#aaaaa4);--line:light-dark(#dededa,#333330);--soft:light-dark(#f4f4f0,#20201e);--sun:#ffd02e;--go:#d9301a;--rest:#1456c4;--top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:calc(76px + var(--bot))}
+h1,h2,h3,p{margin:0}h1{font-size:34px;line-height:1.05;font-weight:800;letter-spacing:-.02em}h2{font-size:22px;line-height:1.2;font-weight:750}
+button,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;min-height:44px}
+:focus-visible{outline:3px solid var(--rest);outline-offset:2px}
+.head{background:var(--sun);color:#161616;padding:calc(22px + var(--top)) 20px 22px}
+.head p{margin-top:8px;font-weight:550}
+main{max-width:720px;margin:auto}.pad{padding:20px}
+.bar{height:10px;background:#0002;border-radius:5px;margin-top:16px;overflow:hidden}.bar i{display:block;height:100%;background:#161616}
+.slot{display:grid;grid-template-columns:58px minmax(0,1fr) 44px;gap:12px;align-items:center;width:100%;text-align:left;background:none;padding:16px 20px;border-bottom:1px solid var(--line)}
+.slot b{display:block;font-size:18px;line-height:1.25}.slot time{font-weight:750;font-variant-numeric:tabular-nums}.slot small,.mut{color:var(--mut);font-size:14px}
+.slot.next{background:var(--soft)}
+.dot{width:32px;height:32px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:13px;justify-self:end}
+.dot.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ex{display:grid;grid-template-columns:96px minmax(0,1fr) 44px;gap:12px;align-items:start;padding:14px 20px;border-bottom:1px solid var(--line)}
+.ex img{width:96px;height:64px;object-fit:cover;border-radius:6px;background:var(--soft);display:block}
+.ex b{display:block;line-height:1.25}.ex p{font-size:14px;color:var(--mut)}
+.ex .tick{background:none;padding:0;display:grid;place-items:center}
+a{color:inherit}
+.btn{display:block;width:100%;background:var(--ink);color:var(--bg);font-weight:700;font-size:18px;border-radius:12px;padding:15px}
+.btn.alt{background:var(--soft);color:var(--ink)}
+.back{background:none;padding:0;font-weight:650;color:inherit}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);display:flex;padding-bottom:var(--bot);z-index:5}
+nav button{flex:1;background:none;padding:14px 2px;font-size:15px;font-weight:600;color:var(--mut)}nav button[aria-current=true]{color:var(--ink);box-shadow:inset 0 3px var(--ink)}
+.seg{display:flex;background:var(--soft);border-radius:10px;padding:4px}.seg button{flex:1;background:none;border-radius:8px;font-weight:650;font-size:15px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.days{display:flex;overflow-x:auto;gap:8px;padding:14px 20px}.days button{flex:none;min-width:48px;border-radius:10px;background:var(--soft);font-weight:700}.days button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.set{padding:18px 20px;border-bottom:1px solid var(--line);display:grid;gap:10px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding:0 20px 20px}.cal span{aspect-ratio:1;border-radius:8px;background:var(--soft);display:grid;place-items:center;font-size:14px;font-weight:600}.cal .p{background:#ffe891;color:#161616}.cal .f{background:var(--sun);color:#161616}.cal .hd{aspect-ratio:auto;background:none;color:var(--mut)}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:20px;gap:12px}.nums b{display:block;font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums}
+.log{padding:12px 20px;border-bottom:1px solid var(--line)}
+textarea,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px}
+#play{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;color:#fff;background:#161616;padding:var(--top) 0 var(--bot);overflow-y:auto}
+#play.on{display:flex}
+#play.ready{background:var(--sun);color:#161616}#play.work{background:var(--go)}#play.rest{background:var(--rest)}#play.end{background:var(--sun);color:#161616}
+#vid{width:100%;max-width:min(100%,64vh);margin:auto;margin-block:0;aspect-ratio:16/9;background:#000;flex:none}#vid iframe{width:100%;height:100%;border:0;display:block}
+.mid{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:10px 20px}
+#phase{font-size:26px;font-weight:800}#clock{font-size:clamp(84px,30vw,150px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+#pname{font-size:23px;line-height:1.2;font-weight:750}#pinfo{font-weight:600}#pcue{font-size:15px;margin-top:6px}
+.ctl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:8px 16px}.ctl button,.wide{background:#0003;border-radius:12px;font-weight:700;font-size:15px;padding:12px 4px;color:inherit}
+.wide{margin:0 16px 14px;flex:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="view"></main>
+<nav id="nav" aria-label="Navigare"></nav>
+<section id="play" aria-label="Antrenament în desfășurare">
+  <div id="vid"></div>
+  <div class="mid"><div id="phase" aria-live="assertive"></div><div id="clock"></div><div id="pname"></div><div id="pinfo"></div><div id="pcue"></div></div>
+  <div class="ctl" id="ctl"></div>
+  <button class="wide" id="hurt">Mă doare umărul, sari exercițiul</button>
+</section>
+<script>
+{
+/* ---------- Exerciții: n nume, v video YouTube, c indicații, u solicită umărul ---------- */
+const E={
+goblet:{n:'Genuflexiune cu ganteră la piept',v:'meJSJEG_sT0',c:'O ganteră ținută vertical, lipită de piept. Coboară cât poți cu spatele drept.',q:'8-12 repetări'},
+rdl:{n:'Îndreptări românești cu gantere',v:'3USggQXRw_U',c:'Împinge șoldurile înapoi, spatele drept, ganterele aproape de picioare.',q:'8-12 repetări'},
+row:{n:'Ramat cu o ganteră',v:'OG5S3x7T8QQ',c:'Sprijină-te pe scaun sau canapea. Trage cotul spre șold, fără să ridici umărul.',q:'8-12 repetări',u:1},
+floor:{n:'Împins de pe podea, priză neutră',v:'lzbfnok3aH0',c:'Palmele față în față, coatele la 45° de corp. Podeaua protejează umărul.',q:'8-12 repetări',u:1},
+carry:{n:'Mers cu o ganteră într-o mână',v:'QX6jSs_1M2Q',c:'Mergi drept, fără să te apleci spre ganteră. Umărul jos.',q:'mers continuu',u:1},
+dblunge:{n:'Fandări înapoi cu gantere',v:'Q2k3kYbtOcI',c:'Alternează picioarele. Dacă pierzi echilibrul, ține o singură ganteră.',q:'5-6 pe fiecare picior'},
+dbridge:{n:'Pod fesier cu ganteră pe șolduri',v:'3nQeWv5Tx1A',c:'Ca în video, plus o ganteră pe șolduri, ținută cu mâinile.',q:'10-15 repetări'},
+bridge:{n:'Pod fesier',v:'3nQeWv5Tx1A',c:'Ține o secundă sus, cu fesierii strânși.',q:'12-15 repetări'},
+lunge:{n:'Fandări înapoi',v:'-HjB2x75haE',c:'Alternează picioarele, trunchiul drept.',q:'6-8 pe fiecare picior'},
+squat:{n:'Genuflexiuni',v:'ZLJBfYF_oO0',c:'Coboară în 3 secunde, urcă într-una.',q:'12-15 repetări'},
+push:{n:'Flotări',v:'ba8tr1NzwXU',c:'Coatele la 45° de corp. Dacă simți umărul, fă-le cu mâinile pe marginea mesei.',q:'6-12 repetări',u:1},
+wallsit:{n:'Scaun la perete',v:'CoGaiX4P_BQ',c:'Spatele lipit de perete, respiră normal.',q:'menține poziția'},
+plank:{n:'Planșă pe antebrațe',v:'mH5Sfb_KTGg',c:'Coatele sub umeri, fesierii strânși. Nu ține respirația.',q:'menține poziția',u:1},
+dead:{n:'Dead bug',v:'oV1_T-5ksj8',c:'Zona lombară rămâne lipită de podea. Mișcă brațul și piciorul opus.',q:'5-6 pe fiecare parte'},
+bird:{n:'Bird dog',v:'T1h8n4YMonY',c:'În patru labe, întinde brațul și piciorul opus. Ține 2 secunde.',q:'5-6 pe fiecare parte'},
+sup:{n:'Extensii din culcat pe burtă',v:'HAjQVUp9mS4',c:'Ridică puțin pieptul, privirea în jos, fără să forțezi spatele.',q:'8-12 repetări'},
+cat:{n:'Cat-cow, mobilitate spate',v:'IMQnhZ2Owio',c:'Lent, în ritmul respirației.',q:'mișcare continuă'},
+slide:{n:'Alunecări cu brațele pe perete',v:'SoC1P-Aoywk',c:'Urcă doar până unde nu doare.',q:'8-10 repetări',u:1},
+iso:{n:'Rotație externă la perete, umăr',v:'xZKlQlkAeZA',c:'Cotul lipit de corp, împinge în perete cu dosul palmei la vreo 30% din forță.',q:'menține apăsarea',u:1},
+cross:{n:'Întindere încrucișată a umărului',v:'veZWtNGOxhE',c:'Trage brațul ușor peste piept. Doar întindere, fără durere.',q:'menține poziția',u:1},
+hip:{n:'Întindere pentru flexorii șoldului',v:'APXPQrZ0Nvw',c:'Un genunchi jos, bazinul tras sub tine, trunchiul drept.',q:'menține poziția'},
+walk:{n:'Pasul de tai chi',v:'UlRB_YomjIo',c:'Mută greutatea complet pe un picior înainte să pășești.',q:'lent și continuu'},
+mane:{n:'Tai chi: coama calului sălbatic',v:'1o-UhgLpgHA',c:'Urmează lecția din video. Umerii jos, genunchii moi.',q:'urmează video-ul'},
+cloud:{n:'Tai chi: mâinile ca norii',v:'QGiWr2pV8js',c:'Rotește din talie, nu din umeri.',q:'urmează video-ul'},
+brush:{n:'Tai chi: atinge genunchiul',v:'jLuKb4T_500',c:'Pas, greutate, apoi mâna. Fără grabă.',q:'urmează video-ul'},
+form8:{n:'Tai chi: forma în 8 mișcări',v:'vn5LEh-yacs',c:'Setul complet, văzut din spate, ușor de urmărit.',q:'urmează video-ul'},
+brocade:{n:'Ba Duan Jin, cele 8 mișcări',v:'9cPYQoB1yik',c:'Qigong urmărit după video. Nu ridica brațul drept peste limita fără durere.',q:'urmează video-ul'}
+};
+/* fără gantere, în vacanță */
+const SWAP={goblet:'squat',rdl:'bridge',row:'sup',floor:'push',carry:'plank',dblunge:'lunge',dbridge:'bridge'};
+/* [exercițiu, serii, secunde lucru, secunde pauză, laturi?]  forța se ajustează după nivel */
+const WARM=[['cat',1,40,15],['slide',1,40,15]];
+const M={
+A:{n:'Forță A: picioare, piept, spate',x:[...WARM,['goblet',3,40,60],['row',4,40,40,1],['floor',3,40,60],['dbridge',3,40,45],['dead',2,40,30]]},
+T1:{n:'Tai chi și abdomen',x:[['walk',1,150,20],['mane',1,300,30],['cloud',1,180,30],['bird',3,40,30],['dead',3,40,30],['hip',2,40,15,1]]},
+C:{n:'Calistenice',x:[...WARM,['push',4,30,60],['squat',3,40,45],['lunge',3,40,50],['sup',3,30,30],['plank',3,30,40]]},
+T2:{n:'Tai chi și mobilitate',x:[['walk',1,150,20],['brush',1,300,30],['form8',1,300,30],['bird',3,40,30],['wallsit',3,30,45],['hip',2,40,15,1]]},
+B:{n:'Forță B: spate, fesieri, picioare',x:[...WARM,['rdl',3,40,60],['push',3,30,60],['dblunge',3,40,60],['row',4,40,40,1],['carry',4,30,30,1]]},
+P1:{n:'Pauză pentru umăr și spate',x:[['cat',1,40,10],['iso',4,20,15,1],['cross',2,30,10,1]]},
+P2:{n:'Ba Duan Jin',x:[['brocade',1,370,0]]},
+P3:{n:'Tai chi scurt',x:[['walk',1,120,15],['cloud',1,240,0]]},
+P4:{n:'Pauză pentru șolduri și postură',x:[['hip',2,40,10,1],['slide',2,40,20],['squat',2,30,20]]},
+W1:{n:'Tai chi, opțional',x:[['form8',1,300,0]]}
+};
+const STR=new Set(['goblet','rdl','row','floor','carry','dblunge','dbridge','bridge','lunge','squat','push','wallsit','plank','sup','dead','bird']);
+const wk=(a,b)=>[['10:30','P1'],['12:00',a],['14:00',b],['15:30','P4']];
+const WEEK={1:wk('A','P2'),2:wk('T1','P3'),3:wk('C','P2'),4:wk('T2','P3'),5:wk('B','P2'),6:[['10:30','W1']],0:[['10:30','W1']]};
+const DN=['Duminică','Luni','Marți','Miercuri','Joi','Vineri','Sâmbătă'],DS=['Du','Lu','Ma','Mi','Jo','Vi','Sâ'];
+const START=new Date(2027,0,4);
+
+/* ---------- Date salvate pe telefon ---------- */
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const KEY='antrenament-v1';
+let db={log:{},vac:false,lvl:'auto',voice:true};
+try{db={...db,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+const dk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const plural=(n,a,b)=>n===1?'1 '+a:n+(n%100>=20||(n&&n%100===0)?' de ':' ')+b;
+function level(){if(db.lvl!=='auto')return +db.lvl;const w=Math.floor((new Date()-START)/6048e5);return w<2?1:w<6?2:3}
+function list(id){const L=level();return M[id].x.map(([k,s,w,r,side])=>{
+  const e=db.vac&&SWAP[k]?SWAP[k]:k;if(e!==k&&side){side=0;s=3}
+  if(STR.has(e)&&id[0]!=='P'){if(L===1&&s>2)s-=side?2:1;if(L===3)w+=10}
+  return{k:e,s,w,r,side,...E[e]}})}
+const secs=x=>x.reduce((t,e)=>t+10+e.s*(e.w+e.r),0),mins=id=>Math.max(1,Math.round(secs(list(id))/60));
+const rec=(d,t)=>((db.log[d]||{})[t])||{};
+const key=(e,i)=>i+':'+e.k;
+function count(d,t,id){const x=list(id),r=rec(d,t);return[x.filter((e,i)=>r[key(e,i)]==='ok').length,x.length]}
+function mark(d,t,i,e,v){const D=db.log[d]=db.log[d]||{},r=D[t]=D[t]||{};if(v)r[key(e,i)]=v;else delete r[key(e,i)];if(!Object.keys(r).length)delete D[t];if(!Object.keys(D).length)delete db.log[d];save()}
+const yt=v=>'https://www.youtube.com/watch?v='+v;
+
+/* ---------- Ecrane ---------- */
+let tab='azi',day=new Date().getDay(),open=null;
+const TABS=[['azi','Azi'],['sapt','Săptămâna'],['ist','Istoric'],['set','Setări']];
+function slots(wd,d,live){const now=new Date(),hm=now.getHours()*60+now.getMinutes();let nx=-1;
+  if(live)nx=WEEK[wd].findIndex(([t,id])=>{const[h,m]=t.split(':');const c=count(d,t,id);return c[0]<c[1]&&+h*60+ +m>=hm-60});
+  return WEEK[wd].map(([t,id],i)=>{const c=count(d,t,id),ok=c[0]===c[1];return`<button class="slot ${i===nx?'next':''}" data-open="${wd}|${t}|${id}"><time>${t}</time><span><b>${M[id].n}</b><small>${i===nx?'Urmează. ':''}${mins(id)} min, ${plural(c[1],'exercițiu','exerciții')}</small></span><span class="dot ${live&&ok?'on':''}">${live?(ok?'✓':c[0]+'/'+c[1]):'›'}</span></button>`}).join('')}
+function vAzi(){const n=new Date(),d=dk(n),wd=n.getDay();let a=0,b=0;WEEK[wd].forEach(([t,id])=>{const c=count(d,t,id);a+=c[0];b+=c[1]});
+  const we=wd===0||wd===6;
+  return`<header class="head"><h1>${DN[wd]}</h1><p>${we?'Zi de refacere. Tai chi și mersul pe jos sunt opționale.':a===b?'Ai terminat tot pe azi.':`${a} din ${plural(b,'exercițiu făcut','exerciții făcute')}`}${db.vac?' Mod vacanță, fără gantere.':''}</p><div class="bar"><i style="width:${100*a/b}%"></i></div></header>${slots(wd,d,true)}
+  <button class="slot" data-walk="1"><time></time><span><b>Mers pe jos, opțional</b><small>30-40 de minute, când ai timp</small></span><span class="dot ${rec(d,'mers')['0:mers']?'on':''}">${rec(d,'mers')['0:mers']?'✓':''}</span></button>
+  <p class="pad mut">Oprește exercițiul dacă doare umărul. Durerea în piept, amețeala sau lipsa neobișnuită de aer înseamnă oprire imediată și ajutor medical; la durere în piept care nu trece, sună la 112.</p>`}
+function vSapt(){return`<header class="head"><h1>Săptămâna</h1><p>${db.vac?'Varianta de vacanță, fără gantere':'Varianta de acasă, cu gantere de 15 kg'}</p></header><div class="days">${[1,2,3,4,5,6,0].map(i=>`<button data-day="${i}" aria-pressed="${i===day}">${DS[i]}</button>`).join('')}</div><h2 style="padding:4px 20px 8px">${DN[day]}</h2>${slots(day,'',false)}`}
+function vOpen(){const[wd,t,id]=open.split('|'),n=new Date(),live=+wd===n.getDay(),d=dk(n),r=live?rec(d,t):{};
+  return`<header class="head"><button class="back" data-back="1">‹ Înapoi</button><h1 style="font-size:28px">${M[id].n}</h1><p>${DN[wd]}, ${t}, aproximativ ${mins(id)} min</p></header><div class="pad"><button class="btn" data-start="1">Începe</button></div>${list(id).map((e,i)=>{const v=r[key(e,i)];return`<div class="ex"><a href="${yt(e.v)}" target="_blank" rel="noopener"><img alt="Video: ${esc(e.n)}" src="https://i.ytimg.com/vi/${e.v}/mqdefault.jpg" loading="lazy"></a><div><b>${e.n}</b><p>${plural(e.s,'serie','serii')} × ${e.w>=120?Math.round(e.w/60*10)/10+' min':e.w+' s'}${e.side?', alternativ stânga și dreapta':''}</p><p>${e.q[0].toUpperCase()+e.q.slice(1)}. ${e.c}</p></div>${live?`<button class="tick" data-tick="${i}" aria-label="Bifează ${esc(e.n)}"><span class="dot ${v==='ok'?'on':''}">${v==='ok'?'✓':v==='umar'?'!':''}</span></button>`:''}</div>`}).join('')}`}
+function vIst(){const n=new Date(),y=n.getFullYear(),m=n.getMonth(),off=(new Date(y,m,1).getDay()+6)%7,N=new Date(y,m+1,0).getDate();let ex=0,um=0,cells='';
+  const done=d=>Object.values(db.log[d]||{}).reduce((s,r)=>s+Object.values(r).filter(v=>v==='ok').length,0);
+  const wk0=new Date(y,m,n.getDate()-6);
+  for(const d in db.log){ex+=done(d);const[a,b,c]=d.split('-');if(new Date(a,b-1,c)>=wk0)um+=Object.values(db.log[d]).reduce((s,r)=>s+Object.values(r).filter(v=>v==='umar').length,0)}
+  let st=0;const q=new Date(y,m,n.getDate());if(!done(dk(q)))q.setDate(q.getDate()-1);for(let g=0;g<3650;g++){const w=q.getDay();if(done(dk(q)))st++;else if(w!==0&&w!==6)break;q.setDate(q.getDate()-1)}
+  for(let i=1;i<=N;i++){const dt=new Date(y,m,i),c=done(dk(dt)),all=WEEK[dt.getDay()].reduce((s,[,id])=>s+M[id].x.length,0);cells+=`<span class="${c?(c>=all*.7?'f':'p'):''}" ${i===1?`style="grid-column-start:${off+1}"`:''}>${i}</span>`}
+  const logs=Object.keys(db.log).sort().reverse().slice(0,30).map(d=>{const[a,b,c]=d.split('-');return`<div class="log"><b>${DN[new Date(a,b-1,c).getDay()]}, ${+c}.${b}</b>${Object.keys(db.log[d]).sort().map(t=>`<p class="mut">${t==='mers'?'Mers pe jos':esc(t)+': '+Object.entries(db.log[d][t]).map(([k,v])=>{const e=E[k.split(':')[1]];return e?e.n+(v==='umar'?' (sărit, umăr)':''):''}).filter(Boolean).join(', ')}</p>`).join('')}</div>`}).join('');
+  return`<header class="head"><h1>Istoric</h1><p>${n.toLocaleDateString('ro-RO',{month:'long',year:'numeric'})}</p></header><div class="nums"><div><b>${st}</b><span class="mut">${st===1?'zi':'zile'} la rând</span></div><div><b>${ex}</b><span class="mut">exerciții făcute</span></div><div><b>${um}</b><span class="mut">sărite din cauza umărului, 7 zile</span></div></div>${um>=3?'<p class="pad mut" style="padding-top:0">Umărul te-a oprit de cel puțin 3 ori săptămâna asta. Arată-l unui medic sau kinetoterapeut înainte să continui exercițiile pentru brațe.</p>':''}<div class="cal">${['Lu','Ma','Mi','Jo','Vi','Sâ','Du'].map(x=>`<span class="hd">${x}</span>`).join('')}${cells}</div>${logs||'<p class="pad mut">Aici apar exercițiile după ce termini prima pauză.</p>'}`}
+function vSet(){const seg=(n,o,v)=>`<div class="seg">${o.map(([k,l])=>`<button data-${n}="${k}" aria-pressed="${String(v)===k}">${l}</button>`).join('')}</div>`;
+  return`<header class="head"><h1>Setări</h1></header><div class="set"><h2>Unde ești</h2>${seg('vac',[['false','Acasă'],['true','Vacanță']],db.vac)}<p class="mut">În vacanță, exercițiile cu gantere sunt înlocuite cu unele fără echipament.</p></div>
+  <div class="set"><h2>Nivel</h2>${seg('lvl',[['auto','Automat'],['1','Ușor'],['2','Normal'],['3','Greu']],db.lvl)}<p class="mut">Automat: ușor în primele 2 săptămâni din 4 ianuarie, normal până în săptămâna 6, apoi greu. Acum: ${['','ușor','normal','greu'][level()]}.</p></div>
+  <div class="set"><h2>Voce</h2>${seg('voice',[['true','Pornită'],['false','Doar semnal']],db.voice)}<button class="btn alt" data-test="1">Testează sunetul</button><p class="mut">Dacă nu auzi nimic, dezactivează modul silențios al telefonului și dă volumul mai tare.</p></div>
+  <div class="set"><h2>Copie de siguranță</h2><p class="mut">Istoricul stă doar pe acest telefon. Copiază textul și păstrează-l în Notițe.</p><textarea id="bk" rows="3" aria-label="Copie de siguranță">${esc(JSON.stringify(db))}</textarea><button class="btn alt" data-copy="1">Copiază</button><button class="btn alt" data-load="1">Restaurează din textul de mai sus</button><p id="msg" class="mut" role="status"></p></div>`}
+function draw(){$('view').innerHTML=open?vOpen():{azi:vAzi,sapt:vSapt,ist:vIst,set:vSet}[tab]();$('nav').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" aria-current="${k===tab}">${l}</button>`).join('')}
+
+/* ---------- Sunet ---------- */
+let ac;
+function unlock(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
+function beep(f,t=.15,at=0){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+at;o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.5,s);g.gain.exponentialRampToValueAtTime(.001,s+t);o.start(s);o.stop(s+t)}catch(e){}}
+function say(s){if(!db.voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang='ro-RO';speechSynthesis.speak(u)}catch(e){}}
+
+/* ---------- Antrenament ---------- */
+let P=null,lock=null;
+async function awake(){try{lock=await navigator.wakeLock.request('screen')}catch(e){}}
+function start(){const[wd,t,id]=open.split('|');unlock();awake();
+  P={x:list(id),t,d:dk(new Date()),live:+wd===new Date().getDay(),i:0,s:1,ph:'',end:0,left:0,run:true,last:-1,vid:''};
+  if(P.live){const r=rec(P.d,t),f=P.x.findIndex((e,i)=>!r[key(e,i)]);if(f>0)P.i=f}
+  $('play').classList.add('on');document.body.style.overflow='hidden';phase('ready')}
+function phase(ph){const e=P.x[P.i];P.ph=ph;P.last=-1;
+  const len={ready:P.s===1?10:3,work:e.w,rest:e.r}[ph]||0;P.end=Date.now()+len*1000;P.left=len*1000;
+  const side=e.side?(P.s%2?'stângă':'dreaptă'):'';
+  if(ph==='ready')say(`Urmează ${e.n}${side?', partea '+side:''}`);
+  if(ph==='work'){beep(880,.4);say('Începe')}
+  if(ph==='rest'){beep(440,.25);beep(440,.4,.3);const ns=e.side?', urmează partea '+(P.s%2?'dreaptă':'stângă'):'';say(P.s<e.s?'Stop. Pauză'+ns:'Stop. Pauză')}
+  if(P.vid!==e.v){P.vid=e.v;$('vid').innerHTML=`<iframe title="Video: ${esc(e.n)}" src="https://www.youtube-nocookie.com/embed/${e.v}?autoplay=1&mute=1&playsinline=1&rel=0&loop=1&playlist=${e.v}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`}
+  $('play').className='on '+ph;$('phase').textContent={ready:'Pregătește-te',work:'Lucrează',rest:'Pauză'}[ph];
+  $('pname').textContent=e.n;$('pinfo').textContent=`Seria ${P.s} din ${e.s}${side?', partea '+side:''}. ${E[e.k].q}`;
+  const nx=P.x[P.i+1];$('pcue').textContent=ph==='rest'&&P.s===e.s?(nx?'Urmează: '+nx.n:'Ultima pauză'):e.c;
+  $('hurt').style.display=e.u?'':'none';ctl();tick()}
+function ctl(){$('ctl').innerHTML=`<button data-p="prev">Înapoi</button><button data-p="pause">${P.run?'Oprește':'Continuă'}</button><button data-p="skip">Sari</button><button data-p="quit">Închide</button>`}
+function next(){const e=P.x[P.i];
+  if(P.ph==='ready')return phase('work');
+  if(P.ph==='work'){const last=P.s===e.s;if(last&&P.live)mark(P.d,P.t,P.i,e,'ok');if(last&&P.i===P.x.length-1)return finish();if(e.r)return phase('rest')}
+  if(P.s<e.s){P.s++;return phase('work')}
+  jump(P.i+1)}
+function jump(i){if(i>=P.x.length)return finish();P.i=Math.max(0,i);P.s=1;P.run=true;phase('ready')}
+function finish(){P.ph='end';P.run=false;beep(660,.2);beep(880,.2,.2);beep(1100,.5,.4);say('Gata. Bravo!');$('play').className='on end';$('vid').innerHTML='';$('phase').textContent='Gata';$('clock').textContent='✓';$('pname').textContent=M[open.split('|')[2]].n;
+  $('pinfo').textContent=P.live?'Am salvat exercițiile în istoric.':'A fost doar o repetiție: în istoric se salvează doar programul zilei curente.';$('pcue').textContent='';$('hurt').style.display='none';$('ctl').innerHTML='<button data-p="quit" style="grid-column:1/-1">Închide</button>'}
+function quit(){try{speechSynthesis.cancel()}catch(e){}try{lock&&lock.release()}catch(e){}lock=null;P=null;$('vid').innerHTML='';$('play').className='';document.body.style.overflow='';draw()}
+const fmt=s=>s>=60?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):s;
+function tick(){if(!P||P.ph==='end'||!P.run)return;const now=Date.now(),ms=P.end-now,s=Math.max(0,Math.ceil(ms/1000));
+  if(s!==P.last){P.last=s;$('clock').textContent=fmt(s);if(s>0&&s<=3)beep(620,.09)}
+  if(ms<=0){const late=ms<-3000;next();/* telefonul a fost blocat: așteaptă */if(late&&P&&P.ph!=='end'){pause()}}}
+function pause(){if(P.run){P.left=Math.max(0,P.end-Date.now());P.run=false;$('phase').textContent='Oprit';try{speechSynthesis.cancel()}catch(e){}}else{P.end=Date.now()+P.left;P.run=true;unlock();$('phase').textContent={ready:'Pregătește-te',work:'Lucrează',rest:'Pauză'}[P.ph]}ctl()}
+setInterval(tick,150);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(P&&P.ph!=='end'){awake();tick()}else if(!P&&tab==='azi'&&!open)draw()});
+
+/* ---------- Butoane ---------- */
+$('play').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||!P)return;const a=b.dataset.p;
+  if(b.id==='hurt'){if(P.live)mark(P.d,P.t,P.i,P.x[P.i],'umar');return jump(P.i+1)}
+  if(a==='pause')pause();if(a==='skip')jump(P.i+1);if(a==='prev')jump(P.s>1?P.i:P.i-1);if(a==='quit')quit()});
+document.addEventListener('click',ev=>{const b=ev.target.closest('#view button,#nav button');if(!b)return;const D=b.dataset;
+  if(D.tab){tab=D.tab;open=null;draw();scrollTo(0,0)}
+  else if(D.open){open=D.open;draw();scrollTo(0,0)}
+  else if(D.back){open=null;draw()}
+  else if(D.start)start();
+  else if(D.day){day=+D.day;draw()}
+  else if(D.tick){const[,t,id]=open.split('|'),i=+D.tick,e=list(id)[i],d=dk(new Date());mark(d,t,i,e,rec(d,t)[key(e,i)]==='ok'?'':'ok');draw()}
+  else if(D.walk){const d=dk(new Date());mark(d,'mers',0,{k:'mers'},rec(d,'mers')['0:mers']?'':'ok');draw()}
+  else if(D.vac){db.vac=D.vac==='true';save();draw()}
+  else if(D.lvl){db.lvl=D.lvl;save();draw()}
+  else if(D.voice){db.voice=D.voice==='true';save();draw()}
+  else if(D.test){unlock();beep(880,.4);say('Începe. Stop. Pauză.')}
+  else if(D.copy){navigator.clipboard.writeText($('bk').value).then(()=>$('msg').textContent='Copiat.',()=>{$('bk').select();$('msg').textContent='Selectat. Apasă lung și alege Copiază.'})}
+  else if(D.load){try{const o=JSON.parse($('bk').value);if(!o||typeof o.log!=='object'||!o.log)throw 0;db={log:o.log,vac:!!o.vac,lvl:['auto','1','2','3'].includes(String(o.lvl))?String(o.lvl):'auto',voice:o.voice!==false};save();draw();$('msg').textContent='Restaurat.'}catch(e){$('msg').textContent='Textul nu e o copie validă. Nu am schimbat nimic.'}}
+});
+draw();
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
